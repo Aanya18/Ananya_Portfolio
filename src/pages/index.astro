@@ -67,8 +67,11 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
               <h3>{w.role}</h3>
               <p class="soft">{w.place}</p>
               <p class="sum">{w.summary}</p>
-              <ul class="points">{w.points.map((p) => <li>{p}</li>)}</ul>
-              <ul class="tags">{w.tags.map((t) => <li>{t}</li>)}</ul>
+              <div class="fold">
+                <ul class="points">{w.points.map((p) => <li>{p}</li>)}</ul>
+                <ul class="tags">{w.tags.map((t) => <li>{t}</li>)}</ul>
+              </div>
+              <button type="button" class="more" aria-expanded="false">More about this role</button>
             </li>
           ))
         }
@@ -87,8 +90,11 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
               <p class="soft">{p.what}</p>
               <p class="sum">{p.summary}</p>
               <ul class="stats">{p.stats.map(([n, t]) => <li><strong data-count>{n}</strong>{t}</li>)}</ul>
-              <ul class="points">{p.points.map((d) => <li>{d}</li>)}</ul>
-              <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+              <div class="fold">
+                <ul class="points">{p.points.map((d) => <li>{d}</li>)}</ul>
+                <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+              </div>
+              <button type="button" class="more" aria-expanded="false">What I built</button>
               <a class="code" href={p.site[0]}>{p.site[1]}</a>
             </article>
           ))
@@ -116,8 +122,11 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
               <div class="reveal">
                 <h3>{p.name}</h3>
                 <p class="soft">{p.summary}</p>
-                <ul class="points">{p.points.map((d) => <li>{d}</li>)}</ul>
-                <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+                <div class="fold">
+                  <ul class="points">{p.points.map((d) => <li>{d}</li>)}</ul>
+                  <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+                </div>
+                <button type="button" class="more" aria-expanded="false">Details</button>
                 {p.site && <a class="code" href={p.site}>Visit website</a>}
                 {p.code && <a class="code" href={p.code}><Icon name="github" />View code</a>}
               </div>
@@ -126,6 +135,7 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
           })
         }
       </div>
+      <button type="button" class="more all" aria-expanded="false">Show all {projects.length} projects</button>
     </section>
 
     <section class="wrap side" id="skills">
@@ -297,6 +307,8 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
   footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .links { display: flex; gap: 0.6rem; }
 
+  .more { display: none; }
+
   @media (min-width: 861px) {
     .side h2 { position: sticky; top: 6.5rem; }
   }
@@ -307,6 +319,30 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
     .projects article:nth-child(even) .photo { order: 0; }
     .products article + article { border-left: 0; border-top: 1px solid var(--line); }
     #skills dl > div, #contact .wrap { grid-template-columns: minmax(0, 1fr); }
+
+    /* Small screens: details wait behind a button, so the page stays short. */
+    section { padding-block: 2.8rem; }
+    #top { padding-block: 2rem; }
+    .side { gap: 1.6rem; }
+    .timeline { gap: 2.2rem; }
+    .projects { gap: 2.8rem; margin-top: 1.8rem; }
+    .projects article { gap: 1.2rem; }
+    .products { margin-top: 1.8rem; }
+    :global(.js) .fold:not(:global(.open)) { display: none; }
+    :global(.js) .projects:not(:global(.open)) article:nth-child(n + 4) { display: none; }
+    :global(.js) .more { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; margin: 0.9rem 1.4rem 0 0; padding: 0; border: 0; background: none; color: var(--text); font-weight: 600; }
+    .more::after { content: ''; width: 0.5em; height: 0.5em; margin-top: -0.25em; border: solid var(--gold); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s; }
+    .more[aria-expanded='true']::after { margin-top: 0.2em; rotate: 225deg; }
+    :global(.js) .all { justify-content: center; width: 100%; min-height: 50px; margin: 2.2rem 0 0; border: 1px solid var(--line); border-radius: 99px; }
+    .focus { gap: 0; margin-top: 1.8rem; }
+    .focus li { padding: 1.1rem 0; border-width: 1px 0 0; border-radius: 0; background: none; }
+    .focus p { margin-top: 0.2rem; }
+    .facts { gap: 0.7rem; }
+    /* Skills read as short lines of text. */
+    #skills dl > div { gap: 0.1rem; padding-block: 0.8rem; }
+    #skills .tags { display: block; }
+    #skills .tags li { display: inline; padding: 0; border: 0; background: none; color: var(--soft); }
+    #skills .tags li:not(:last-child)::after { content: ', '; }
   }
   @media (max-width: 520px) {
     .address { gap: 0.4rem; padding-left: 1.1rem; font-size: min(0.95rem, 3.5vw); }
@@ -399,6 +435,17 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
     };
     document.querySelectorAll('[data-count]').forEach((el) => onScreen.observe(el));
   }
+
+  // Small screens: each button opens or closes the block just before it.
+  document.querySelectorAll<HTMLButtonElement>('.more').forEach((button) => {
+    const label = button.textContent!;
+    button.addEventListener('click', () => {
+      const open = button.previousElementSibling!.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Show less' : label;
+      if (!open) button.scrollIntoView({ block: 'nearest' });
+    });
+  });
 
   const copy = document.getElementById('copy') as HTMLButtonElement;
   copy.addEventListener('click', async () => {
