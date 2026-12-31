@@ -391,10 +391,49 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
     #skills .tags li { display: inline; padding: 0; border: 0; background: none; color: var(--soft); }
     #skills .tags li:not(:last-child)::after { content: ', '; }
   }
+  /* Tablet: two columns wherever they fit, so the width is used. */
+  @media (min-width: 600px) and (max-width: 860px) {
+    .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 2rem; }
+    #about { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 2.6rem; align-items: start; }
+    .portrait { aspect-ratio: 1; object-position: 50% 50%; }
+    .services { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.8rem; }
+    .services li, .services li:first-child { display: block; padding: 1.5rem 0 0.4rem; }
+    .services li + li { border-top: 0; }
+    .services li > :not(:global(svg)) { margin-top: 0.5rem; }
+    .services li > h3 { margin-top: 0.9rem; }
+    .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.8rem 1.8rem; align-items: start; }
+    :global(.js) .projects:not(:global(.open)) article:nth-child(4) { display: grid; }
+    .projects .brief { grid-column: 1 / -1; }
+    #skills dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.6rem; }
+    #skills dl > div:nth-child(2) { border-top: 0; padding-top: 0.3rem; }
+    #contact .wrap > div:last-child { max-width: 34rem; }
+  }
+  /* Wider tablets also have room for the intro beside the demo. */
+  @media (min-width: 740px) and (max-width: 860px) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; }
+  }
+  /* Phone: one column, with smaller and lighter type than the laptop. */
+  @media (max-width: 599px) {
+    h1 { font-size: 2.15rem; font-weight: 600; }
+    .role { font-size: 1.15rem; font-weight: 500; }
+    h2 { font-size: 1.6rem; font-weight: 600; }
+    #contact h2 { font-size: 1.8rem; }
+    .big { font-size: 1.2rem; font-weight: 400; }
+    .lead, .products .sum { font-size: 1.05rem; }
+    .timeline h3 { font-size: 1.25rem; }
+    .products h3 { font-size: 1.6rem; font-weight: 600; }
+    .stats strong { font-size: 2.3rem; font-weight: 600; }
+    .projects h3 { font-size: 1.3rem; }
+    .degree { font-size: 1.08rem; }
+    .dates { font-weight: 500; }
+  }
   @media (max-width: 520px) {
     .address { gap: 0.4rem; padding-left: 1.1rem; font-size: min(0.95rem, 3.5vw); }
     .address :global(svg) { display: none; }
     #copy { min-width: 4.3rem; margin-left: 0; padding-inline: 0.5rem; font-size: 0.92rem; }
+  }
+  @media (max-width: 340px) {
+    .address { font-size: 3.2vw; }
   }
 
   @media (prefers-reduced-motion: no-preference) {
