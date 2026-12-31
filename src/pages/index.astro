@@ -5,7 +5,7 @@ import Build from '../components/Build.astro';
 import Icon from '../components/Icon.astro';
 import portrait from '../assets/ananya.webp';
 import { about, education, person, products, projects, services, skills, work } from '../data/site';
-const nav = [['About', 'about'], ['Experience', 'experience'], ['Products', 'work'], ['Projects', 'projects'], ['Services', 'services'], ['Skills', 'skills'], ['Contact', 'contact']];
+const nav = [['About', 'about'], ['Experience', 'experience'], ['Work', 'work'], ['Projects', 'projects'], ['Services', 'services'], ['Skills', 'skills'], ['Contact', 'contact']];
 const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.webp', { eager: true });
 const photo = (name: string) => photos[`../assets/projects/${name}.webp`]?.default;
 
@@ -48,7 +48,7 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
     </section>
 
     <section class="wrap" id="about">
-      <img class="portrait" src={portrait.src} alt="Ananya smiling beside a lake, with hills and temples behind her" width="600" height="600" loading="lazy" decoding="async" />
+      <img class="portrait" src={portrait.src} alt="Ananya smiling, in a white t-shirt and a green checked shirt" width="600" height="600" loading="lazy" decoding="async" />
       <div>
         <h2>About me</h2>
         <p class="big">{about.lead.split(' ').map((word, i) => <Fragment><span style={`--n:${i}`}>{word}</span>{' '}</Fragment>)}</p>
@@ -72,6 +72,7 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
                 <ul class="tags">{w.tags.map((t) => <li>{t}</li>)}</ul>
               </div>
               <button type="button" class="more" aria-expanded="false">More about this role</button>
+              {w === work[0] && <p><a class="code" href="#work">See what I built there</a></p>}
             </li>
           ))
         }
@@ -89,8 +90,8 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
     </section>
 
     <section class="wrap" id="work">
-      <h2>Products I work on</h2>
-      <p class="soft lead">Two live AI products at Predusk Technology. The Digilekh preview uses a sample document.</p>
+      <h2>My work at Predusk</h2>
+      <p class="soft lead">Digilekh and LabelFort are Predusk Technology's products. I build their AI and backend as part of my job there. The Digilekh preview uses a sample document.</p>
       <div class="products">
         {
           products.map((p) => (
