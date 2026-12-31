@@ -3,8 +3,9 @@ import Base from '../layouts/Base.astro';
 import Demo from '../components/Demo.astro';
 import Build from '../components/Build.astro';
 import Icon from '../components/Icon.astro';
-import { about, person, products, projects, skills, work } from '../data/site';
-const nav = [['About', 'about'], ['Experience', 'experience'], ['Products', 'work'], ['Projects', 'projects'], ['Skills', 'skills'], ['Contact', 'contact']];
+import portrait from '../assets/ananya.webp';
+import { about, education, person, products, projects, services, skills, work } from '../data/site';
+const nav = [['About', 'about'], ['Experience', 'experience'], ['Products', 'work'], ['Projects', 'projects'], ['Services', 'services'], ['Skills', 'skills'], ['Contact', 'contact']];
 const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.webp', { eager: true });
 const photo = (name: string) => photos[`../assets/projects/${name}.webp`]?.default;
 
@@ -15,7 +16,7 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <div class="wrap">
-      <a class="home" href="#top"><img src="/favicon.svg" alt="" width="30" height="30" />{person.name}</a>
+      <a class="home" href="#top"><img src="/logo.svg" alt="" width="34" height="34" />{person.name}</a>
       <nav class="wide" aria-label="Main">{nav.map(([t, id]) => <a href={`#${id}`}>{t}</a>)}</nav>
       <button type="button" class="icon burger" popovertarget="menu" aria-label="Menu"><Icon name="menu" /></button>
     </div>
@@ -47,18 +48,17 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
     </section>
 
     <section class="wrap" id="about">
-      <h2>About me</h2>
-      <div class="intro-row">
+      <img class="portrait" src={portrait.src} alt="Ananya smiling beside a lake, with hills and temples behind her" width="600" height="600" loading="lazy" decoding="async" />
+      <div>
+        <h2>About me</h2>
         <p class="big">{about.lead.split(' ').map((word, i) => <Fragment><span style={`--n:${i}`}>{word}</span>{' '}</Fragment>)}</p>
         <p class="soft reveal">{about.text}</p>
       </div>
-      <ul class="focus">
-        {about.focus.map(([title, text]) => <li class="reveal"><h3>{title}</h3><p class="soft">{text}</p></li>)}
-      </ul>
     </section>
 
     <section class="wrap side band" id="experience">
       <h2>Experience</h2>
+      <div>
       <ol class="timeline">
         {
           work.map((w) => (
@@ -76,6 +76,16 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
           ))
         }
       </ol>
+      <div class="school reveal">
+        <h3>Education</h3>
+        <div>
+          <p class="dates">{education.dates}</p>
+          <p class="degree">{education.degree}</p>
+          <p class="soft">{education.place}</p>
+          <p class="soft">{education.grade}</p>
+        </div>
+      </div>
+      </div>
     </section>
 
     <section class="wrap" id="work">
@@ -84,7 +94,7 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
       <div class="products">
         {
           products.map((p) => (
-            <article>
+            <article id={p.name.toLowerCase()}>
               <Demo kind={p.demo} />
               <h3>{p.name}</h3>
               <p class="soft">{p.what}</p>
@@ -138,7 +148,21 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
       <button type="button" class="more all" aria-expanded="false">Show all {projects.length} projects</button>
     </section>
 
-    <section class="wrap side" id="skills">
+    <section class="wrap" id="services">
+      <h2>What I can build for you</h2>
+      <ul class="services">
+        {services.map((s) => (
+          <li>
+            <Icon name={s.icon} size={44} />
+            <h3>{s.name}</h3>
+            <p class="soft">{s.text}</p>
+            <p class="eg">See it in <a href={`#${s.example[1]}`}>{s.example[0]}</a></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="wrap side band" id="skills">
       <h2>Skills</h2>
       <dl>
         {skills.map(([group, items]) => <div><dt>{group}</dt><dd><ul class="tags">{items.map((s, n) => <li style={`--n:${n}`}>{s}</li>)}</ul></dd></div>)}
@@ -183,7 +207,7 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
 
   header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
   header .wrap { display: flex; align-items: center; gap: 0.6rem; height: 4.25rem; }
-  .home { display: flex; align-items: center; gap: 0.7rem; margin-right: auto; font-weight: 600; text-decoration: none; }
+  .home { display: flex; align-items: center; gap: 0.7rem; margin-right: auto; font-weight: 600; text-decoration: none; white-space: nowrap; }
   nav a { text-decoration: none; color: var(--soft); font-size: 0.95rem; font-weight: 500; }
   .wide { display: flex; align-items: center; }
   .wide a { padding: 0.5rem 0.8rem; transition: color 0.2s; }
@@ -219,13 +243,26 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
   .ghost:hover { color: var(--ink); }
   .social { display: flex; gap: 0.6rem; margin-top: 1.7rem; }
 
-  .intro-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: start; margin-top: 1.8rem; font-size: 1.08rem; }
-  .big { font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.6rem); font-weight: 400; line-height: 1.5; letter-spacing: -0.01em; }
-  .focus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 3rem; }
-  .focus li { padding: clamp(1.4rem, 2.2vw, 2rem); border: 1px solid var(--line); border-radius: 24px; background: var(--card); transition: border-color 0.25s; }
-  .focus li:hover { border-color: var(--gold); }
-  .focus h3 { font-size: 1.15rem; font-weight: 500; color: var(--gold); }
-  .focus p { margin-top: 0.6rem; }
+  #about { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 2rem clamp(2.5rem, 7vw, 7rem); align-items: center; }
+  .portrait { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 28px; box-shadow: 1.1rem 1.1rem 0 var(--gold); }
+  .big { max-width: 44rem; margin-top: 1.2rem; font-size: clamp(1.35rem, 1.05rem + 1.1vw, 2rem); font-weight: 450; line-height: 1.4; letter-spacing: -0.02em; }
+  .big + p { max-width: 40rem; margin-top: 1.2rem; font-size: 1.08rem; }
+
+  /* One panel split in three, with a gold line that marks the one being pointed at. */
+  .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 2.2rem; border-top: 1px solid var(--line); }
+  .services li { position: relative; padding: 2rem clamp(1.2rem, 2.5vw, 2.6rem) 0.6rem; border-left: 1px solid var(--line); }
+  .services li:first-child { padding-left: 0; border-left: 0; }
+  .services li::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--gold); scale: 0 1; transform-origin: left; transition: scale 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .services li:is(:hover, :focus-within)::before { scale: 1; }
+  .services :global(svg) { color: var(--gold); }
+  .services h3 { margin-top: 1rem; font-size: 1.5rem; }
+  .services h3 + p { margin-top: 0.5rem; }
+  .eg { margin-top: 1rem; }
+  .eg a { color: var(--gold); font-weight: 600; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
+  .eg a:hover { color: var(--text); }
+
+  .school { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.8rem 1.5rem; margin-top: 3.5rem; padding: clamp(1.3rem, 2.5vw, 2rem); border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
+  .degree { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 
   .timeline { position: relative; display: grid; gap: 3.5rem; padding-left: 2.4rem; }
   .timeline::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 0; width: 2px; background: var(--line); }
@@ -312,10 +349,13 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
   @media (min-width: 861px) {
     .side h2 { position: sticky; top: 6.5rem; }
   }
+  @media (max-width: 960px) {
+    .wide a { padding-inline: 0.5rem; }
+  }
   @media (max-width: 860px) {
     .wide { display: none; }
     .burger { display: grid; }
-    .facts, .hero, .side, .intro-row, .focus, .products, .projects article, .projects article:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+    .facts, .hero, .side, #about, .school, .services, .products, .projects article, .projects article:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
     .projects article:nth-child(even) .photo { order: 0; }
     .products article + article { border-left: 0; border-top: 1px solid var(--line); }
     #skills dl > div, #contact .wrap { grid-template-columns: minmax(0, 1fr); }
@@ -334,9 +374,15 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
     .more::after { content: ''; width: 0.5em; height: 0.5em; margin-top: -0.25em; border: solid var(--gold); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s; }
     .more[aria-expanded='true']::after { margin-top: 0.2em; rotate: 225deg; }
     :global(.js) .all { justify-content: center; width: 100%; min-height: 50px; margin: 2.2rem 0 0; border: 1px solid var(--line); border-radius: 99px; }
-    .focus { gap: 0; margin-top: 1.8rem; }
-    .focus li { padding: 1.1rem 0; border-width: 1px 0 0; border-radius: 0; background: none; }
-    .focus p { margin-top: 0.2rem; }
+    .portrait { width: calc(100% - 0.7rem); max-width: 24rem; aspect-ratio: 5 / 4; object-position: 50% 12%; border-radius: 22px; box-shadow: 0.7rem 0.7rem 0 var(--gold); }
+    .services { margin-top: 1.4rem; }
+    .services li, .services li:first-child { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); column-gap: 1rem; padding: 1.2rem 0; border-left: 0; }
+    .services li + li { border-top: 1px solid var(--line); }
+    .services :global(svg) { width: 34px; grid-row: 1 / 4; }
+    .services li > :not(:global(svg)) { grid-column: 2; margin-top: 0; }
+    .services h3 { font-size: 1.2rem; }
+    .services .eg { margin-top: 0.4rem !important; }
+    .school { margin-top: 2.2rem; }
     .facts { gap: 0.7rem; }
     /* Skills read as short lines of text. */
     #skills dl > div { gap: 0.1rem; padding-block: 0.8rem; }

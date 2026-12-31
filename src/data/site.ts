@@ -15,12 +15,21 @@ export const person = {
 export const about = {
   lead: 'I take a product from idea to launch: the AI, the backend and the screens people use.',
   text: 'So far that has meant WhatsApp automation for an online store, attendance marked by face, a camera that counts people, and a website for a robotics community. I started out in data analysis and robotics simulation.',
-  focus: [
-    ['AI agents', 'Assistants that search, use tools, and give answers you can check.'],
-    ['Computer vision', 'Software that finds objects, recognises faces and reads text in pictures.'],
-    ['Web and automation', 'Websites, dashboards, and automation for customer messages and social posts.'],
-  ],
 };
+
+export const education = {
+  dates: '2021 – 2025',
+  degree: 'B.Tech in Computer Science and Engineering',
+  place: 'BK Birla Institute of Engineering and Technology, Pilani',
+  grade: 'CGPA 7.9 out of 10',
+};
+
+// `example` is [name, id of the product or project on the page].
+export const services = [
+  { icon: 'agent', name: 'AI agents', text: 'Assistants that search your files, use tools, and give answers you can check.', example: ['Digilekh', 'digilekh'] },
+  { icon: 'vision', name: 'Computer vision', text: 'Software that finds objects, recognises faces and reads text in pictures and video.', example: ['LabelFort', 'labelfort'] },
+  { icon: 'web', name: 'Web and automation', text: 'Websites, dashboards, and automation for customer messages and social posts.', example: ['Mumtaz Fashion', 'mumtaz'] },
+] as const;
 
 export const work = [
   {
