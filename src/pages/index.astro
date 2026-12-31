@@ -412,8 +412,9 @@ const facts = [['Now', `${work[0].role}, ${work[0].place}`], ['Focus', 'AI agent
   @media (min-width: 740px) and (max-width: 860px) {
     .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; }
   }
-  /* Phone: one column, with smaller and lighter type than the laptop. */
+  /* Phone: one column, smaller and lighter type than the laptop, and no hero animation. */
   @media (max-width: 599px) {
+    .hero > :global(.build) { display: none; }
     h1 { font-size: 2.15rem; font-weight: 600; }
     .role { font-size: 1.15rem; font-weight: 500; }
     h2 { font-size: 1.6rem; font-weight: 600; }
