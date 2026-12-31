@@ -1,0 +1,31 @@
+/* One dark theme, two colours: graphite and gold. */
+:root {
+  color-scheme: dark;
+  --bg: #16171b;
+  --card: #1f2127;
+  --line: #343740;
+  --text: #f4f2ed;
+  --soft: #b4b4bb;
+  --gold: #ffb547;
+  --ink: #1c1606;
+  font-family: 'Geist Variable', system-ui, sans-serif;
+  /* Text grows with the window, so wide screens are filled rather than padded. */
+  font-size: clamp(1rem, 0.58rem + 0.5vw, 1.3rem);
+  line-height: 1.6;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: clamp(1.8rem, 1.4rem + 1.5vw, 2.5rem); font-weight: 650; letter-spacing: -0.035em; }
+h3 { font-size: 1.2rem; font-weight: 600; }
+p, li { text-wrap: pretty; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: min(1720px, 100% - clamp(2.5rem, 9vw, 11rem)); margin-inline: auto; }
+.soft { color: var(--soft); }
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }

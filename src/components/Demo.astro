@@ -1,0 +1,154 @@
+---
+// Small previews of what each product does.
+// Digilekh: an overview of the platform, then a made-up tender document. LabelFort: pictures from labelfort.ai.
+import image from '../assets/labelfort/image.webp';
+import video from '../assets/labelfort/video.webp';
+import text from '../assets/labelfort/text.webp';
+interface Props { kind: 'ask' | 'label' }
+const { kind } = Astro.props;
+const views = [
+  { name: 'Image', src: image.src, alt: 'Two football players and a ball, each outlined in its own colour' },
+  { name: 'Video', src: video.src, alt: 'A video frame with two people boxed and labelled as walking' },
+  { name: 'Text', src: text.src, alt: 'A letter with names, places, dates and amounts highlighted by type' },
+];
+---
+
+{kind === 'ask' ? (
+  <div class="demo ask" data-view="0">
+    <div class="sheet">
+      <b>Tender 204</b>
+      <span>Road repair, Ward 12</span>
+      <span>Issued 4 March</span>
+      <span class="hit">Bids close: 30 days</span>
+      <span>Apply online</span>
+    </div>
+    <div class="map view on">
+      <ul>{['PDF', 'Office', 'Images', 'Audio'].map((t) => <li>{t}</li>)}</ul>
+      <p><b>Read and index</b>OCR, then meaning and keyword search</p>
+      <p class="main"><b>AI agent</b>Picks the right tool for each question</p>
+      <ul>{['Answers', 'Key details', 'Summaries'].map((t) => <li>{t}</li>)}</ul>
+    </div>
+    <div class="chat view">
+      <p class="q">When do bids close?</p>
+      <p class="a">30 days after issue, by 3 April.<span>Tender 204, line 3</span></p>
+    </div>
+    <ul class="fields view">
+      {[['Tender no.', '204'], ['Work', 'Road repair'], ['Issued', '4 March'], ['Last date', '3 April']].map(([k, v], n) => <li style={`--n:${n}`}><span>{k}</span><b>{v}</b></li>)}
+    </ul>
+    <div class="chat view">
+      <p class="a"><b>Summary</b>A road repair tender for Ward 12, issued on 4 March. Bids are open for 30 days and are made online.</p>
+    </div>
+    <div class="tabs">{['Overview', 'Ask', 'Extract', 'Summary'].map((t, n) => <button type="button" aria-pressed={n === 0 ? 'true' : 'false'}>{t}</button>)}</div>
+  </div>
+) : (
+  <div class="demo label">
+    {views.map((v, n) => <img class:list={['view', { on: n === 0 }]} src={v.src} alt={v.alt} width="1100" height="618" loading="lazy" decoding="async" />)}
+    <div class="tabs">{views.map((v, n) => <button type="button" aria-pressed={n === 0 ? 'true' : 'false'}>{v.name}</button>)}</div>
+  </div>
+)}
+
+<style>
+  .demo { position: relative; aspect-ratio: 1200 / 680; margin-bottom: 1.8rem; overflow: hidden; border-radius: 16px; background: var(--bg); font-size: clamp(0.74rem, 0.6rem + 0.5vw, 0.92rem); line-height: 1.4; }
+  .ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); gap: 6%; align-items: center; padding: 0 6%; background: radial-gradient(90% 90% at 50% 110%, color-mix(in srgb, var(--gold) 42%, var(--bg)), var(--bg)); }
+  .sheet { grid-area: 1 / 1; overflow: hidden; align-self: end; display: grid; align-content: start; gap: 0.55em; height: 86%; padding: 1.3em 1.1em; border-radius: 8px 8px 0 0; background: var(--text); color: var(--ink); }
+  .sheet b { margin-bottom: 0.3em; font-size: 1.15em; }
+  .sheet span { width: fit-content; padding: 0.05em 0.35em; margin-left: -0.35em; border-radius: 4px; }
+  .hit { background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 0 / 100% 100%; font-weight: 600; }
+  .ask .view { grid-area: 1 / 2; visibility: hidden; }
+  .ask .view.on { visibility: visible; }
+  .ask[data-view='0'] .sheet { visibility: hidden; }
+  .ask[data-view='2'] .sheet span { background: color-mix(in srgb, var(--gold) 55%, transparent); }
+  .ask[data-view='3'] .hit { background: none; }
+  /* Overview: files at the top, what people get at the bottom. */
+  .ask .map { grid-area: 1 / 1 / auto / -1; display: grid; gap: 1.5em; text-align: center; }
+  .map ul { display: flex; gap: 0.5em; }
+  .map li { flex: 1; padding: 0.45em 0.3em; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-weight: 550; }
+  .map p { padding: 0.5em 0.8em; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--soft); }
+  .map b { display: block; color: var(--text); font-weight: 600; }
+  .map .main { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .map .main b { color: var(--ink); }
+  .map > * { position: relative; }
+  .map > * + *::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 1px); width: 2px; height: 1.5em; background: var(--gold); transform-origin: top; }
+  .fields { padding: 0.4em 1em; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .fields li { display: flex; justify-content: space-between; gap: 0.8em; padding-block: 0.6em; }
+  .fields li + li { border-top: 1px solid var(--line); }
+  .fields span { color: var(--soft); }
+  .fields b { font-weight: 600; text-align: right; }
+  .ask .a b { display: block; margin-bottom: 0.3em; color: var(--gold); font-weight: 600; }
+  .chat { display: grid; gap: 0.8em; }
+  .chat p { padding: 0.7em 0.95em; border-radius: 14px; }
+  .q { justify-self: end; border-bottom-right-radius: 4px !important; background: var(--gold); color: var(--ink); font-weight: 550; }
+  .a { border-bottom-left-radius: 4px !important; background: var(--card); border: 1px solid var(--line); }
+  .a span { display: block; margin-top: 0.35em; color: var(--gold); font-weight: 600; }
+  /* The buttons sit beside the product name, clear of the picture. */
+  .demo { overflow: visible; }
+  .label img { position: absolute; border-radius: 16px; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; visibility: hidden; }
+  .label img.on { visibility: visible; z-index: 1; }
+  .tabs { position: absolute; z-index: 2; right: 0; top: calc(100% + 1.8rem); display: flex; gap: 0.2rem; padding: 0.25rem; border-radius: 99px; background: var(--bg); }
+  .tabs button { min-height: 32px; padding: 0 0.95rem; border: 0; border-radius: 99px; background: none; color: var(--text); font-size: 0.9rem; font-weight: 550; transition: background 0.2s, color 0.2s; }
+  .tabs button:hover { color: var(--gold); }
+  .tabs button[aria-pressed='true'] { background: var(--gold); color: var(--ink); }
+
+  @media (min-width: 861px) and (max-width: 1240px) {
+    .demo { aspect-ratio: 4 / 3; margin-bottom: 5.4rem; }
+    .tabs { right: auto; left: 0; top: calc(100% + 1rem); }
+  }
+  @media (max-width: 480px) {
+    .tabs button { padding: 0 0.6rem; }
+    .ask .map { gap: 1.1em; }
+    .map > * + *::before { height: 1.1em; }
+    .demo { margin-bottom: 5rem; }
+    .tabs { right: auto; left: 0; top: calc(100% + 0.9rem); }
+    .ask { aspect-ratio: 4 / 3; gap: 4%; padding: 0 4%; }
+    .sheet { padding-inline: 0.9em; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .demo:not(:global(.shown)) .map > * { opacity: 0; }
+    .demo:global(.shown) .map > * { animation: say 0.5s calc(var(--n) * 0.45s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+    .map > :nth-child(1) { --n: 0; }
+    .map > :nth-child(2) { --n: 1; }
+    .map > :nth-child(3) { --n: 2; }
+    .map > :nth-child(4) { --n: 3; }
+    .moved .fields.on li { animation: say 0.45s calc(var(--n) * 0.12s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+    .view.on :is(.q, .a) { animation: say 0.5s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+    .view.on .q + .a { animation-delay: 1.7s; }
+    .ask[data-view='1'] .hit { animation: mark 0.7s 0.9s ease-out backwards; }
+    /* The next picture wipes in over the last one. */
+    .label img { transition: visibility 0s 0.7s; }
+    .label img.on { transition: none; }
+    .label.moved img.on { animation: wipe 0.7s cubic-bezier(0.7, 0, 0.2, 1); }
+  }
+  @keyframes say { from { opacity: 0; translate: 0 14px; } }
+  @keyframes mark { from { background-size: 0 100%; } }
+  @keyframes wipe { from { clip-path: inset(0 100% 0 0 round 16px); } to { clip-path: inset(0 round 16px); } }
+</style>
+
+<script>
+  // Step through the views once when they come on screen. A click takes over.
+  document.querySelectorAll<HTMLElement>('.demo').forEach((demo) => {
+    const views = [...demo.querySelectorAll('.view')];
+    const tabs = [...demo.querySelectorAll('button')];
+    let timer = 0;
+    const show = (n: number) => {
+      demo.classList.add('moved');
+      demo.dataset.view = String(n);
+      views.forEach((el, i) => el.classList.toggle('on', i === n));
+      tabs.forEach((el, i) => el.setAttribute('aria-pressed', String(i === n)));
+    };
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      const queue = [...views.keys()].slice(1).concat(0);
+      timer = window.setInterval(() => {
+        show(queue.shift()!);
+        if (!queue.length) clearInterval(timer);
+      }, 4200);
+    }, { threshold: 0.6 });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) seen.observe(demo);
+    tabs.forEach((tab, i) => tab.addEventListener('click', () => {
+      seen.disconnect();
+      clearInterval(timer);
+      if (tab.getAttribute('aria-pressed') !== 'true') show(i);
+    }));
+  });
+</script>

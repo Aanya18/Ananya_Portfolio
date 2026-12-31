@@ -1,0 +1,280 @@
+<!doctype html>
+<!-- Temporary page for choosing the hero animation. Delete it once one is chosen. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Hero options</title>
+<style>
+  @font-face { font-family: Geist; src: url('/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  :root { color-scheme: dark; --bg: #16171b; --card: #1f2127; --line: #343740; --text: #f4f2ed; --soft: #b4b4bb; --gold: #ffb547; --ink: #1c1606; font-family: Geist, system-ui, sans-serif; line-height: 1.6; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+  .bar { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding: .8rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar button { min-height: 44px; padding: 0 1.2rem; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--text); font: 500 1rem Geist, sans-serif; cursor: pointer; }
+  .bar button[aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2rem; align-items: center; width: min(1500px, 91%); min-height: calc(100svh - 70px); margin: auto; }
+  h1 { font-size: clamp(2.3rem, 1.6rem + 2.3vw, 3.7rem); font-weight: 650; line-height: 1.1; letter-spacing: -.04em; }
+  .role { margin-top: .6rem; font-size: 1.4rem; font-weight: 600; color: var(--gold); }
+  .intro { margin-top: 1.2rem; max-width: 30rem; font-size: 1.18rem; color: var(--soft); }
+  .stage { position: relative; height: min(76svh, 660px); }
+  .opt { position: absolute; inset: 0; display: none; }
+  .opt.on { display: block; }
+  @media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); padding-block: 2rem; } .stage { height: 420px; } }
+
+  /* 1. Layers */
+  .scene { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1800px; }
+  .iso { --s: min(300px, 48vw); position: relative; width: var(--s); height: var(--s); transform-style: preserve-3d; transform: rotateX(calc(57deg + var(--rx, 0deg))) rotateZ(calc(45deg + var(--rz, 0deg))); transition: transform .5s ease-out; }
+  .slab { --side: #2b2e37; position: absolute; inset: 0; padding: 9%; border: 2px solid #4a4e5a; border-radius: 26px; background: linear-gradient(135deg, #30333d, #1d1f25); box-shadow: 1px 1px var(--side), 2px 2px var(--side), 3px 3px var(--side), 4px 4px var(--side), 5px 5px var(--side), 6px 6px var(--side), 7px 7px var(--side), 8px 8px var(--side), 9px 9px var(--side), 10px 10px var(--side), 11px 11px var(--side), 12px 12px var(--side); animation: spread 9s cubic-bezier(.6, 0, .2, 1) infinite, lit 9s infinite; }
+  .slab:nth-child(1) { --z: -165px; --c: -36px; animation-delay: 0s, 3s; }
+  .slab:nth-child(2) { --z: -55px; --c: -12px; animation-delay: 0s, 2.4s; }
+  .slab:nth-child(3) { --z: 55px; --c: 12px; animation-delay: 0s, 1.8s; }
+  .slab:nth-child(4) { --z: 165px; --c: 36px; animation-delay: 0s, 1.2s; }
+  .slab svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes spread { 0%, 100% { transform: translateZ(var(--c)); } 14%, 84% { transform: translateZ(var(--z)); } }
+  @keyframes lit { 0%, 16%, 100% { border-color: #4a4e5a; color: #8d909b; --side: #2b2e37; } 4%, 9% { border-color: var(--gold); color: var(--gold); --side: #a06a1c; } }
+  .floor { position: absolute; left: 50%; bottom: 3%; width: 62%; height: 15%; translate: -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 181 71 / .28), transparent); }
+
+  /* 2. Code builds an app */
+  .editor { position: absolute; left: 0; top: 7%; width: 74%; height: 76%; border: 1px solid var(--line); border-radius: 18px; background: #101114; box-shadow: 0 30px 60px rgb(0 0 0 / .45); overflow: hidden; }
+  .dots { display: flex; gap: 8px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #3c3f49; }
+  .editor pre { padding: 20px 22px; font: 500 clamp(12px, 1.12vw, 17px)/1.85 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+  .k { color: #ffb547; } .s { color: #9fd8a4; } .f { color: #8ec5ff; } .p { color: #8b8e99; }
+  .cur { display: inline-block; width: 9px; height: 1.15em; vertical-align: -.2em; background: var(--gold); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .app { position: absolute; right: 0; bottom: 2%; width: 39%; height: 82%; padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 7px solid #08090b; border-radius: 34px; background: #f6f4ef; color: #1c1606; box-shadow: 0 30px 60px rgb(0 0 0 / .6); font-size: clamp(12px, 1vw, 16px); line-height: 1.4; }
+  .app > * { opacity: 0; transform: translateY(16px) scale(.96); transition: opacity .5s, transform .6s cubic-bezier(.2, 1.4, .4, 1); }
+  .app > .in { opacity: 1; transform: none; }
+  .app h2 { font-size: 1.4em; letter-spacing: -.02em; }
+  .me, .ai { max-width: 86%; padding: .7em .95em; border-radius: 16px; }
+  .me { align-self: flex-end; background: #ffb547; border-bottom-right-radius: 4px; }
+  .ai { background: #fff; border: 1px solid #e2ded3; border-bottom-left-radius: 4px; }
+  .graph { display: flex; align-items: flex-end; gap: 7px; height: 90px; margin-top: 10px; }
+  .graph i { flex: 1; height: 0; border-radius: 5px 5px 0 0; background: #d9d4c6; transition: height .9s cubic-bezier(.2, .8, .2, 1); }
+  .graph i:last-child { background: #ffb547; }
+  .in .graph i { height: var(--h); }
+  .box { margin-top: auto; padding: .7em 1em; border: 1px solid #d5d0c2; border-radius: 99px; color: #6d675a; background: #fff; }
+
+  /* 3. Liquid gold */
+  #gold { position: absolute; inset: -4%; width: 108%; height: 108%; }
+
+  /* 4. Robot */
+  #bot svg { width: 100%; height: 100%; overflow: visible; cursor: pointer; }
+  #bot .body { animation: bob 3.4s ease-in-out infinite; }
+  #bot .handL { animation: tap .34s ease-in-out infinite alternate; }
+  #bot .handR { animation: tap .34s -.34s ease-in-out infinite alternate; }
+  #bot .think .handL, #bot .think .handR { animation-play-state: paused; }
+  #bot .lid { transform-box: fill-box; transform-origin: center; animation: wink 4.6s infinite; }
+  #bot .bulb { transition: fill .3s; fill: #6b5530; }
+  #bot .halo { opacity: 0; transition: opacity .4s; }
+  #bot .think .bulb { fill: #ffb547; } #bot .think .halo { opacity: 1; animation: glow .5s ease-in-out infinite alternate; }
+  #bot .float { opacity: 0; } #bot .idea .float { animation: pop 2.6s cubic-bezier(.2, .9, .3, 1) both; }
+  #bot .idea .float:nth-of-type(2) { animation-delay: .15s; } #bot .idea .float:nth-of-type(3) { animation-delay: .3s; }
+  #bot .jump { transition: transform .3s cubic-bezier(.3, 0, .3, 1.6); } #bot .idea .jump { transform: translateY(-16px); }
+  @keyframes bob { 50% { transform: translateY(-9px); } }
+  @keyframes tap { to { transform: translateY(-9px); } }
+  @keyframes wink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.06); } }
+  @keyframes glow { from { opacity: .45; } }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(70px) scale(.3); } 25%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-30px); } }
+  #bot .float { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .slab { transform: translateZ(var(--z)); } }
+</style>
+</head>
+<body>
+<div class="bar" role="group" aria-label="Choose an animation">
+  <button aria-pressed="true">1. Layers</button><button aria-pressed="false">2. Code to app</button><button aria-pressed="false">3. Liquid gold</button><button aria-pressed="false">4. Robot</button>
+</div>
+<main class="hero">
+  <div>
+    <h1>Ananya Maheshwari</h1>
+    <p class="role">AI/ML &amp; Software Engineer</p>
+    <p class="intro">I build AI agents, computer vision tools, and the websites and dashboards people use them through.</p>
+  </div>
+  <div class="stage">
+    <div class="opt on" id="layers">
+      <div class="floor"></div>
+      <div class="scene"><div class="iso">
+        <div class="slab"><svg viewBox="0 0 200 200"><ellipse cx="100" cy="50" rx="62" ry="22"/><path d="M38 50v100c0 12 28 22 62 22s62-10 62-22V50M38 84c0 12 28 22 62 22s62-10 62-22M38 118c0 12 28 22 62 22s62-10 62-22"/></svg></div>
+        <div class="slab"><svg viewBox="0 0 200 200"><rect x="50" y="50" width="100" height="100" rx="14"/><path d="M75 50V22M100 50V22M125 50V22M75 178v-28M100 178v-28M125 178v-28M50 75H22M50 100H22M50 125H22M178 75h-28M178 100h-28M178 125h-28M78 122l14-44 14 44M83 108h18M122 78v44"/></svg></div>
+        <div class="slab"><svg viewBox="0 0 200 200"><path d="M62 56 20 100l42 44M138 56l42 44-42 44M116 40 84 160"/></svg></div>
+        <div class="slab"><svg viewBox="0 0 200 200"><rect x="14" y="24" width="172" height="152" rx="14"/><path d="M14 58h172M32 41h.1M48 41h.1M64 41h.1M36 84h54M36 106h40M36 128h48"/><rect x="108" y="82" width="58" height="70" rx="9" fill="currentColor"/></svg></div>
+      </div></div>
+    </div>
+    <div class="opt" id="build">
+      <div class="editor"><div class="dots"><i></i><i></i><i></i></div><pre></pre></div>
+      <div class="app">
+        <h2>My assistant</h2>
+        <p class="me">How were sales this week?</p>
+        <div class="ai">Up 24% on last week.<div class="graph"><i style="--h:38%"></i><i style="--h:52%"></i><i style="--h:45%"></i><i style="--h:66%"></i><i style="--h:100%"></i></div></div>
+        <p class="box">Ask anything</p>
+      </div>
+    </div>
+    <div class="opt" id="liquid"><canvas id="gold" aria-hidden="true"></canvas></div>
+    <div class="opt" id="bot">
+      <svg viewBox="0 0 640 560" role="img" aria-label="A robot typing on a laptop">
+        <defs>
+          <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#c9c5bb"/></linearGradient>
+          <linearGradient id="desk" x1="0" x2="1"><stop offset="0" stop-color="#343740" stop-opacity="0"/><stop offset=".2" stop-color="#4a4e5a"/><stop offset=".8" stop-color="#4a4e5a"/><stop offset="1" stop-color="#343740" stop-opacity="0"/></linearGradient>
+          <linearGradient id="lap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b4f5b"/><stop offset="1" stop-color="#2b2e36"/></linearGradient>
+          <radialGradient id="gl"><stop offset="0" stop-color="#ffb547" stop-opacity=".75"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g class="who">
+          <ellipse cx="320" cy="300" rx="300" ry="250" fill="url(#gl)" opacity=".22"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+            <g class="float" stroke="#ffb547"><path d="M84 176 54 206l30 30M134 176l30 30-30 30M118 166l-18 80"/></g>
+            <g class="float" stroke="#f4f2ed"><ellipse cx="534" cy="176" rx="38" ry="13"/><path d="M496 176v58c0 8 17 14 38 14s38-6 38-14v-58M496 205c0 8 17 14 38 14s38-6 38-14"/></g>
+            <g class="float" stroke="#ffb547"><path d="M456 62h70a16 16 0 0 1 16 16v26a16 16 0 0 1-16 16h-40l-20 18v-18h-10a16 16 0 0 1-16-16V78a16 16 0 0 1 16-16zM466 91h.1M491 91h.1M516 91h.1"/></g>
+          </g>
+          <g class="jump"><g class="body">
+            <path d="M232 470v-58c0-44 38-70 88-70s88 26 88 70v58z" fill="url(#shell)"/>
+            <rect x="296" y="318" width="48" height="34" rx="10" fill="#8f8c84"/>
+            <g class="head">
+              <circle class="halo" cx="320" cy="64" r="62" fill="url(#gl)"/>
+              <path d="M320 116V76" stroke="#8f8c84" stroke-width="9"/><circle class="bulb" cx="320" cy="64" r="17"/>
+              <rect x="172" y="186" width="30" height="72" rx="14" fill="#ffb547"/><rect x="438" y="186" width="30" height="72" rx="14" fill="#ffb547"/>
+              <rect x="190" y="112" width="260" height="214" rx="76" fill="url(#shell)"/>
+              <rect x="216" y="146" width="208" height="144" rx="56" fill="#121317"/>
+              <g class="eyes"><g class="lid"><rect x="262" y="186" width="30" height="46" rx="15" fill="#ffb547"/><rect x="348" y="186" width="30" height="46" rx="15" fill="#ffb547"/></g><path class="mouth" d="M302 252q18 14 36 0" fill="none" stroke="#ffb547" stroke-width="7" stroke-linecap="round"/></g>
+            </g>
+          </g></g>
+          <g class="handL"><path d="M240 404c-46 8-66 34-58 62" fill="none" stroke="#d8d4ca" stroke-width="30" stroke-linecap="round"/><circle cx="186" cy="474" r="22" fill="#ffb547"/></g>
+          <g class="handR"><path d="M400 404c46 8 66 34 58 62" fill="none" stroke="#d8d4ca" stroke-width="30" stroke-linecap="round"/><circle cx="454" cy="474" r="22" fill="#ffb547"/></g>
+          <path d="M206 372h228a14 14 0 0 1 14 14v106H192V386a14 14 0 0 1 14-14z" fill="url(#lap)"/><path d="m306 418-16 15 16 15M334 418l16 15-16 15" fill="none" stroke="#ffb547" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="160" y="490" width="320" height="14" rx="7" fill="#6a6e7b"/><rect x="20" y="504" width="600" height="5" fill="url(#desk)"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</main>
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const opts = [...document.querySelectorAll('.opt')], tabs = [...document.querySelectorAll('.bar button')];
+  let active = 0, runId = 0;
+  const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+  const mouse = { x: 0, y: 0 };
+  addEventListener('pointermove', (e) => {
+    const b = document.querySelector('.stage').getBoundingClientRect();
+    mouse.x = Math.max(-1.6, Math.min(1.6, (e.clientX - b.left - b.width / 2) / (b.width / 2)));
+    mouse.y = Math.max(-1.2, Math.min(1.2, (e.clientY - b.top - b.height / 2) / (b.height / 2)));
+    const iso = document.querySelector('.iso');
+    iso.style.setProperty('--rz', `${mouse.x * -9}deg`); iso.style.setProperty('--rx', `${mouse.y * -7}deg`);
+    if (!who.classList.contains('think')) look(mouse.x * 20, mouse.y * 13);
+  });
+
+  // 2. The code is typed line by line, and each part of the app appears once its line is written.
+  const code = [
+    ['<span class="k">import</span> { App, Chat, Agent } <span class="k">from</span> <span class="s">"./kit"</span>\n\n', -1],
+    ['<span class="k">const</span> app = <span class="k">new</span> <span class="f">App</span>(<span class="s">"My assistant"</span>)\n', 0],
+    ['<span class="k">const</span> agent = <span class="k">new</span> <span class="f">Agent</span>({\n  tools: [<span class="s">"search"</span>, <span class="s">"charts"</span>],\n})\n\n', -1],
+    ['app.<span class="f">add</span>(<span class="f">Chat</span>({ agent }))\n\n', 3],
+    ['<span class="k">await</span> agent.<span class="f">ask</span>(\n  <span class="s">"How were sales this week?"</span>\n)\n', 1],
+    ['<span class="p">// done</span>', 2],
+  ];
+  const typeCode = async (id) => {
+    const pre = document.querySelector('.editor pre'), parts = [...document.querySelector('.app').children];
+    pre.innerHTML = '<span class="out"></span><span class="cur"></span>';
+    const out = pre.firstChild; parts.forEach((p) => p.classList.remove('in'));
+    await wait(500);
+    for (const [html, part] of code) {
+      const holder = document.createElement('span'); holder.innerHTML = html;
+      const texts = []; const walk = document.createTreeWalker(holder, 4); while (walk.nextNode()) texts.push([walk.currentNode, walk.currentNode.data]);
+      texts.forEach(([n]) => (n.data = '')); out.append(holder);
+      for (const [n, t] of texts) for (const ch of t) { if (id !== runId) return; n.data += ch; if (!calm) await wait(24); }
+      if (part >= 0) { await wait(180); if (id !== runId) return; parts[part].classList.add('in'); await wait(450); }
+    }
+  };
+
+  // 4. Types, stops to think, then has an idea.
+  const who = document.querySelector('.who'), eyes = document.querySelector('.eyes'), head = document.querySelector('.head'), mouth = document.querySelector('.mouth');
+  function look(x, y) { eyes.style.transform = `translate(${x}px, ${y}px)`; head.style.transform = `translate(${x * .3}px, ${y * .3}px)`; }
+  eyes.style.transition = head.style.transition = 'transform .25s ease-out';
+  let thinking = false;
+  const idea = async (id) => {
+    if (thinking) return; thinking = true;
+    who.classList.add('think'); look(12, -15); mouth.setAttribute('d', 'M308 254q12 0 24 0');
+    await wait(1500);
+    who.classList.add('idea'); look(0, 0); mouth.setAttribute('d', 'M294 246q26 28 52 0');
+    await wait(2700);
+    who.classList.remove('think', 'idea'); mouth.setAttribute('d', 'M302 252q18 14 36 0'); look(0, 9);
+    thinking = false;
+  };
+  document.querySelector('#bot svg').addEventListener('click', () => idea());
+  const robot = async (id) => { look(0, 9); if (calm) return; while (id === runId) { await wait(2600); if (id === runId) await idea(); await wait(2400); } };
+
+  // 3. Metal drops that join and part, drawn on the graphics card.
+  const gold = document.querySelector('#gold'), gl = gold.getContext('webgl', { alpha: true, premultipliedAlpha: true });
+  const liquid = (() => {
+    if (!gl) return () => {};
+    const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, make(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(p, make(gl.FRAGMENT_SHADER, `precision highp float;
+      uniform vec2 r, m; uniform float t;
+      float join(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+      float map(vec3 p){
+        float d = length(p) - .74 - .035 * sin(p.x * 5. + t) * sin(p.y * 6. - t * .8) * sin(p.z * 5. + t * .6);
+        for (float i = 0.; i < 5.; i++) {
+          float a = t * (.42 + i * .06) + i * 1.257;
+          vec3 c = vec3(cos(a) * 1.12, sin(a * 1.3 + i) * .82, sin(a) * .65);
+          d = join(d, length(p - c) - (.2 + .055 * i), .62);
+        }
+        return join(d, length(p - vec3(m.x * 1.15, -m.y * 1.05, .55)) - .2, .55);
+      }
+      vec3 room(vec3 d){
+        float up = d.y * .5 + .5;
+        vec3 c = mix(vec3(.05, .032, .012), vec3(.62, .37, .11), smoothstep(.1, .95, up));
+        c += vec3(1., .86, .6) * 1.5 * smoothstep(.72, .97, dot(d, normalize(vec3(-.5, .75, .45))));
+        c += vec3(1., .7, .32) * .75 * smoothstep(.06, .0, abs(d.y - .12 + d.x * .22) - .05);
+        c += vec3(.5, .58, .8) * .4 * smoothstep(.7, 1., dot(d, normalize(vec3(.9, -.25, .2))));
+        return c;
+      }
+      void main(){
+        vec2 u = (gl_FragCoord.xy * 2. - r) / min(r.x, r.y) * 1.12;
+        vec3 o = vec3(0., 0., 5.), d = normalize(vec3(u, -3.1)); float s = 2.6, h = 1., near = 9.;
+        for (int i = 0; i < 64; i++) { h = map(o + d * s); near = min(near, h); if (h < .002 || s > 7.5) break; s += h * .85; }
+        float glow = exp(-max(near, 0.) * 5.) * .16;
+        vec4 c = vec4(vec3(1., .71, .28) * glow, glow);
+        if (h < .01) {
+          vec3 q = o + d * s; vec2 e = vec2(.004, 0.);
+          vec3 n = normalize(vec3(map(q + e.xyy) - map(q - e.xyy), map(q + e.yxy) - map(q - e.yxy), map(q + e.yyx) - map(q - e.yyx)));
+          float f = pow(1. - max(dot(n, -d), 0.), 4.);
+          vec3 k = room(reflect(d, n)) * mix(vec3(1.25, .92, .5), vec3(1.4, 1.2, .95), f) + vec3(1., .6, .2) * f * .3;
+          c = vec4(pow(k / (1. + k * .35), vec3(.8)), 1.);
+        }
+        gl_FragColor = c;
+      }`));
+    gl.linkProgram(p); gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
+    const [r, m, t] = ['r', 'm', 't'].map((n) => gl.getUniformLocation(p, n));
+    let mx = 0, my = 0;
+    return (id) => {
+      const frame = (now) => {
+        if (id !== runId) return;
+        const w = Math.round(gold.clientWidth * Math.min(devicePixelRatio, 1.5)), h = Math.round(gold.clientHeight * Math.min(devicePixelRatio, 1.5));
+        if (gold.width !== w || gold.height !== h) { gold.width = w; gold.height = h; gl.viewport(0, 0, w, h); }
+        mx += (mouse.x - mx) * .05; my += (mouse.y - my) * .05;
+        gl.uniform2f(r, w, h); gl.uniform2f(m, mx, my); gl.uniform1f(t, calm ? 2 : now * .001);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!calm) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    };
+  })();
+
+  const start = [() => {}, typeCode, liquid, robot];
+  const choose = (n) => {
+    active = n; const id = ++runId;
+    opts.forEach((o, i) => o.classList.toggle('on', i === n));
+    tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+    start[n](id);
+  };
+  tabs.forEach((b, i) => b.addEventListener('click', () => choose(i)));
+  choose(0);
+</script>
+</body>
+</html>
